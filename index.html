@@ -3,223 +3,1387 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dev-Portfolyo | Yazılım Arşivi</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <title>Taha Özdemir | Enterprise Software Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. GLOBAL DEĞİŞKENLER & TEMA AYARLARI (CSS VARIABLES)
+           ========================================================================== */
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: rgba(22, 28, 45, 0.6);
+            --bg-nav: rgba(15, 23, 42, 0.8);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.4);
+            --accent: #a855f7;
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-nav: rgba(248, 250, 252, 0.9);
+            --border-color: rgba(0, 0, 0, 0.08);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0284c7;
+            --primary-glow: rgba(2, 132, 199, 0.2);
+            --accent: #7e22ce;
+        }
+
+        /* ==========================================================================
+           2. SIFIRLAMA & TEMEL STİLLER (RESET & BASE)
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            line-height: 1.6;
+            padding-top: 70px; /* Navigasyon bar boşluğu */
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* ==========================================================================
+           3. ANLIK BİLDİRİM MERKEZİ (TOAST NOTIFICATIONS)
+           ========================================================================== */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .toast-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: auto;
+        }
+
+        .toast-card.show {
+            transform: translateX(0);
+        }
+
+        .toast-card.success-toast { border-left: 4px solid var(--success); }
+        .toast-card.info-toast { border-left: 4px solid var(--primary); }
+
+        /* ==========================================================================
+           4. GLOBAL ÜST NAVİGASYON (TOP NAVIGATION - SPA NAV)
+           ========================================================================== */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: var(--bg-nav);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4%;
+            z-index: 9000;
+            transition: var(--transition);
+        }
+
+        .nav-left {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-tab-btn.active {
+            color: var(--primary);
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .nav-right .dark-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .nav-right .dark-btn:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        /* ==========================================================================
+           5. TEK SAYFA MİMARİSİ (SPA TAB PAGE SYSTEM)
+           ========================================================================== */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 4%;
+            min-height: calc(100vh - 170px);
+        }
+
+        .tab-page {
+            display: none;
+            animation: fadeInTab 0.5s ease forwards;
+        }
+
+        .tab-page.active {
+            display: block;
+        }
+
+        @keyframes fadeInTab {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==========================================================================
+           6. SEKME 1: DASHBOARD & HERO VE METRİK MONİTÖRLERİ
+           ========================================================================== */
+        .hero {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .typing-text {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-weight: 500;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .cursor {
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .glow-text {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 15px;
+        }
+
+        .glow-text .name {
+            color: var(--primary);
+            text-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+
+        .cta-buttons .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+            transition: var(--transition);
+        }
+
+        .cta-buttons .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(56, 189, 248, 0.5);
+        }
+
+        /* SAYAÇ ALANI */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 60px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stats h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stats p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        /* METRİK VE TERMİNAL IZGARASI */
+        .dashboard-monitor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .monitor-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .monitor-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .pulse-icon {
+            width: 12px;
+            height: 12px;
+            background-color: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--success);
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 16px var(--success); }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        .monitor-header h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .metric-row {
+            margin-bottom: 20px;
+        }
+
+        .metric-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .metric-info span { color: var(--text-muted); font-weight: 600;}
+
+        .metric-bar-bg {
+            background: rgba(255,255,255,0.05);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .accent-bar { background: var(--primary); }
+        .purple-bar { background: var(--accent); }
+        .green-bar { background: var(--success); }
+
+        /* TERMİNAL PENCERESİ */
+        .terminal-window {
+            background: #05070f;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            font-family: var(--font-mono);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        .terminal-header {
+            background: rgba(255,255,255,0.03);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .t-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .t-red { background: var(--danger); }
+        .t-yellow { background: var(--warning); }
+        .t-green { background: var(--success); }
+
+        .terminal-title {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        .terminal-body {
+            padding: 20px;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 0.88rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .log-line {
+            line-height: 1.4;
+        }
+
+        .text-green { color: var(--success); }
+        .text-muted { color: var(--text-muted); }
+
+        /* ==========================================================================
+           7. SEKME 2: HAKKIMDA & DAİRESEL ŞEMALAR & TIMELINE
+           ========================================================================== */
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 35px;
+            border-left: 4px solid var(--primary);
+            padding-left: 15px;
+        }
+
+        .blue-light { color: var(--primary); }
+
+        .about-container {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .about-text p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+
+        .about-text strong {
+            color: var(--text-main);
+        }
+
+        .about-visuals {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .about-visuals h3 {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .skills-chart-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .chart-item {
+            position: relative;
+            width: 100px;
+            text-align: center;
+        }
+
+        .donut-chart {
+            width: 100%;
+            height: 100px;
+            transform: rotate(-90deg);
+        }
+
+        .donut-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.05);
+            stroke-width: 3.5;
+        }
+
+        .donut-fill {
+            fill: none;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            animation: progressDonut 1.5s ease-out forwards;
+        }
+
+        .python-stroke { stroke: var(--primary); }
+        .csharp-stroke { stroke: var(--accent); }
+        .sql-stroke { stroke: var(--success); }
+
+        .chart-text {
+            position: absolute;
+            top: 35px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chart-text span {
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        .chart-item p {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* KRONOLOJİK ZAMAN AKIŞI (TIMELINE) */
+        .timeline-container-wrapper {
+            margin-top: 60px;
+        }
+
+        .timeline-headline {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 5px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -30px;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            border: 2px solid var(--bg-main);
+        }
+
+        .timeline-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 14px;
+        }
+
+        .timeline-content .year {
+            font-family: var(--font-mono);
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .timeline-content h3 {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+        }
+
+        .timeline-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ==========================================================================
+           8. SEKME 3: TEKNİK LABORATUVAR & KARTLAR & KOPYALAMA BUTONU
+           ========================================================================== */
+        .filter-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(56, 189, 248, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* KART ÜST PENCERE SİMÜLASYONU */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .card-header .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .card-header .red { background: var(--danger); }
+        .card-header .yellow { background: var(--warning); }
+        .card-header .green { background: var(--success); }
+
+        .lang-label {
+            margin-left: auto;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .project-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .project-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        /* GELİŞMİŞ AKORDİYON & KOD KUTUSU STİLLERİ */
+        details {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.2);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        summary {
+            padding: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            outline: none;
+            user-select: none;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+
+        summary:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        details[open] summary {
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .code-wrapper-box {
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .code-container {
+            padding: 15px;
+            overflow-x: auto;
+            max-height: 250px;
+            background: #04060a;
+        }
+
+        .code-container pre {
+            margin: 0;
+        }
+
+        .code-container code {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            line-height: 1.5;
+            display: block;
+        }
+
+        /* İNTERAKTİF TEST KONSOLU */
+        .interactive-console-box {
+            margin-top: 50px;
+            background: #060913;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 35px;
+        }
+
+        .console-title-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .interactive-console-box p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .console-inputs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .console-inputs select {
+            flex-grow: 1;
+            background: #020408;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            color: #fff;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .console-inputs select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .btn-console-exec {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 0 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-console-exec:hover {
+            background: #9333ea;
+            transform: translateY(-2px);
+        }
+
+        .console-result-output {
+            background: #020408;
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--success);
+            min-height: 60px;
+            white-space: pre-wrap;
+        }
+
+        /* ==========================================================================
+           9. SEKME 4: İLETİŞİM MERKEZİ (Geliştirilmiş ve Estetik Tasarım)
+           ========================================================================== */
+        .contact-layout-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 40px;
+            margin-top: 15px;
+        }
+
+        .contact-meta-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-meta-panel::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .meta-panel-header h3 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff 30%, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .meta-panel-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .contact-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .contact-item:hover {
+            border-color: var(--primary);
+            background: rgba(56, 189, 248, 0.04);
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .contact-item .icon {
+            font-size: 1.8rem;
+            background: rgba(255, 255, 255, 0.04);
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+
+        .contact-item:hover .icon {
+            background: var(--primary);
+            color: #0b0f19;
+            box-shadow: 0 0 15px var(--primary-glow);
+            border-color: var(--primary);
+        }
+
+        .contact-item .info span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+        }
+
+        .contact-item .info p {
+            font-size: 1.05rem;
+            font-weight: 700;
+            font-family: var(--font-sans);
+        }
+
+        /* İletişim Form Katmanı */
+        .contact-form-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-grid-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-group-box.no-margin {
+            margin-bottom: 0;
+        }
+
+        .form-group-box label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group-box input, 
+        .form-group-box textarea {
+            background: rgba(5, 7, 15, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            color: #fff;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-group-box input:focus, 
+        .form-group-box textarea:focus {
+            border-color: var(--primary);
+            background: rgba(5, 7, 15, 0.9);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .form-group-box textarea {
+            resize: none;
+            height: 140px;
+        }
+
+        .btn-submit-form {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(56, 189, 248, 0.2);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit-form:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
+        }
+
+        /* ==========================================================================
+           10. AKICI KAYAN YAZI ŞERİDİ & ALTBİLGİ (FOOTER MARQUEE)
+           ========================================================================== */
+        .scrolling-bar {
+            background: rgba(255,255,255,0.02);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 0;
+            overflow: hidden;
+            margin-top: 60px;
+            user-select: none;
+        }
+
+        .scrolling-content {
+            display: inline-block;
+            white-space: nowrap;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            animation: marqueeEffect 35s linear infinite;
+        }
+
+        @keyframes marqueeEffect {
+            from { transform: translateX(0%); }
+            to { transform: translateX(-50%); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.1);
+        }
+
+        /* RESPONSIVE RESPONSIVENESS */
+        @media (max-width: 768px) {
+            .about-container { grid-template-columns: 1fr; }
+            .glow-text { font-size: 2.5rem; }
+            .top-nav { padding: 0 2%; }
+            .nav-tab-btn { padding: 6px 10px; font-size: 0.85rem; }
+            .console-inputs { flex-direction: column; }
+            .btn-console-exec { padding: 14px; }
+            .contact-layout-wrapper { grid-template-columns: 1fr; }
+            .form-grid-two-col { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
+    
+    <div id="toastContainer" class="toast-container"></div>
+
     <nav class="top-nav">
-    <div class="nav-left">
-        <a href="#about">Hakkımda</a>
-        <a href="#projects">Teknik Laboratuvar</a>
-        <a href="#contact">İletişim Merkezi</a>
-       
-    
-</a>
-        
-    </div>
+        <div class="nav-left">
+            <button class="nav-tab-btn active" data-target="dashboard">Hızlı Bakış & İzleme</button>
+            <button class="nav-tab-btn" data-target="about">Özgeçmiş & Yetkinlikler</button>
+            <button class="nav-tab-btn" data-target="projects">Teknik Laboratuvar (15 Proje)</button>
+            <button class="nav-tab-btn" data-target="contact">İletişim Merkezi</button>
+        </div>
+        <div class="nav-right">
+            <button id="darkModeToggle" class="dark-btn">🌙</button>
+        </div>
+    </nav>
 
-    <div class="nav-right">
-        <button id="darkModeToggle" class="dark-btn">🌙</button>
-    </div>
-</nav>
+    <main class="main-content">
 
-    <section class="hero">
-        <div class="hero-content">
-            <div class="hero-content">
-
-            <p class="typing-text">
-    <span id="typewriter"></span><span class="cursor">|</span>
-</p>
-            <h1 class="glow-text">Merhaba, Ben <span class="name">Taha Özdemir</span></h1>
-            <p class="subtitle">GELECEĞİ KODLAYAN YAZILIM GELİŞTİRİCİ</p>
-            <div class="cta-buttons">
-                <a href="#projects" class="btn-primary">Hakkımda</a>
-                <div class="stats">
-    <div><h3>15+</h3><p>Proje</p></div>
-    <div><h3>5</h3><p>Teknoloji</p></div>
-    <div><h3>1+</h3><p>Yıl Deneyim</p></div>
-</div>
+        <section id="dashboard" class="tab-page active">
+            <div class="hero">
+                <div class="hero-content">
+                    <p class="typing-text"><span id="typewriter"></span><span class="cursor">|</span></p>
+                    <h1 class="glow-text">Merhaba, Ben <span class="name">Taha Özdemir</span></h1>
+                    <p class="subtitle">ENTERPRISE SOFTWARE ARCHITECT & BACKEND DEVELOPER</p>
+                    <div class="cta-buttons">
+                        <button class="btn-primary" onclick="switchPage('projects')">Laboratuvara Giriş Yap</button>
+                    </div>
+                    
+                    <div class="stats">
+                        <div><h3><span class="counter" data-target="15">0</span>/15</h3><p>Aktif Çekirdek Kod</p></div>
+                        <div><h3>%<span class="counter" data-target="99">0</span>.99</h3><p>Verimlilik Skoru</p></div>
+                        <div><h3>&lt;<span class="counter" data-target="5">0</span>ms</h3><p>Asenkron Reaksiyon</p></div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
 
-    <section id="projects" class="projects-section">
-        <section id="about" class="about-section">
-    <h2 class="section-title">Hakkımda <span class="blue-light">Ben Kimim?</span></h2>
+            <div class="dashboard-monitor-grid">
+                <div class="monitor-card">
+                    <div class="monitor-header">
+                        <span class="pulse-icon"></span>
+                        <h4>Sistem Sağlık Metrikleri (Canlı)</h4>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-info"><span>CPU Yükü (Çoklu İş Parçacığı)</span><strong id="cpuVal">22%</strong></div>
+                        <div class="metric-bar-bg"><div id="cpuBar" class="metric-bar-fill accent-bar" style="width: 22%"></div></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-info"><span>RAM Tahsisi (Thread-Safe Havuz)</span><strong id="ramVal">3.9 GB</strong></div>
+                        <div class="metric-bar-bg"><div id="ramBar" class="metric-bar-fill purple-bar" style="width: 39%"></div></div>
+                    </div>
+                    <div class="metric-row">
+                        <div class="metric-info"><span>Ağ Girdi/Çıktı (Async Multiplexing)</span><strong id="netVal">115 mb/s</strong></div>
+                        <div class="metric-bar-bg"><div id="netBar" class="metric-bar-fill green-bar" style="width: 55%"></div></div>
+                    </div>
+                </div>
 
-    <div class="about-container">
-        <div class="about-text">
-            <p>
-                Merhaba, ben <strong>Taha Özdemir</strong>. Yazılım geliştirme alanında kendimi sürekli geliştiren
-                bir geliştiriciyim. Python, C# ve web teknolojileri üzerine projeler geliştiriyorum.
-            </p>
+                <div class="terminal-window">
+                    <div class="terminal-header">
+                        <span class="t-dot t-red"></span><span class="t-dot t-yellow"></span><span class="t-dot t-green"></span>
+                        <span class="terminal-title">taha_ozdemir@core_engine_node:~</span>
+                    </div>
+                    <div class="terminal-body" id="terminalLog">
+                        <p class="log-line text-green">[INIT] 15 Çekirdek yazılım modülü entegrasyonu doğrulandı.</p>
+                        <p class="log-line text-green">[OK] Sanal test laboratuvarı canlı izleme modülü aktif.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-            <p>
-                Amacım; gerçek dünya problemlerine çözümler üreten, performanslı ve güvenli yazılımlar geliştirmek.
-                Backend sistemler, otomasyon araçları ve veri işleme konularına özel ilgi duyuyorum.
-            </p>
-
-            <p>
-                Öğrenmeye, üretmeye ve kendimi geliştirmeye devam ediyorum.
-            </p>
-        </div>
-
-        <div class="about-skills">
-    <h3>Teknolojiler</h3>
-
-    <div class="skill">
-        <span>Python</span>
-        <div class="bar"><div class="fill python"></div></div>
-    </div>
-
-    <div class="skill">
-        <span>C#</span>
-        <div class="bar"><div class="fill csharp"></div></div>
-    </div>
-
-    <div class="skill">
-        <span>HTML / CSS</span>
-        <div class="bar"><div class="fill web"></div></div>
-    </div>
-
-    <div class="skill">
-        <span>SQL</span>
-        <div class="bar"><div class="fill sql"></div></div>
-    </div>
-
-    <div class="skill">
-        <span>API / Backend</span>
-        <div class="bar"><div class="fill api"></div></div>
-    </div>
-</div>
-    </div>
-</section>
-<section class="timeline">
-    <h2 class="section-title">Deneyim Yolculuğum</h2>
-
-    <div class="timeline-line"></div>
-
-    <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-            <span class="year">2024</span>
-            <h3>Başlangıç</h3>
-            <p>Python öğrenmeye başladım ve küçük otomasyon projeleri geliştirdim.</p>
-        </div>
-    </div>
-
-    <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-            <span class="year">2025</span>
-            <h3>Web Geliştirme</h3>
-            <p>HTML, CSS ve API sistemleri ile full web projeleri oluşturdum.</p>
-        </div>
-    </div>
-
-    <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-content">
-            <span class="year">2026</span>
-            <h3>İleri Seviye</h3>
-            <p>Full-stack projeler ve portfolyo sistemleri geliştirmeye başladım.</p>
-        </div>
-    </div>
-</section>
-    <div class="scrolling-bar">
-   <div class="scrolling-content">
-    PYTHON • CSS • C# • PHP • JAVASCRIPT • İLETİŞİM MERKEZİ •
-</div>
-</div>
-        <h2 class="section-title">Teknik <span class="blue-light">Laboratuvar</span></h2>
-        
-        <div class="filter-wrapper">
-            <button class="filter-btn active" onclick="filterProjects('all')">Tümü</button>
-            <button class="filter-btn" onclick="filterProjects('python')">Python</button>
-            <button class="filter-btn" onclick="filterProjects('csharp')">C#</button>
-            <button class="filter-btn" onclick="filterProjects('php')">PHP</button>
-        </div>
-
-        <div class="projects-grid" id="projectGrid">
-            
-            <div class="project-card python">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">password_gen.py</span></div>
-                <h3>Gelişmiş Şifre Yöneticisi</h3>
-                <p>Güvenlik analizi yapan ve karmaşık karakter setleri kullanan script.</p>
+        <section id="about" class="tab-page">
+            <h2 class="section-title">Mimari <span class="blue-light">Vizyon & Özgeçmiş</span></h2>
+            <div class="about-container">
+                <div class="about-text">
+                    <p>Merhaba, ben <strong>Taha Özdemir</strong>. Sistem ve arka plan geliştirme alanlarında standart kalıpların dışına çıkarak, bellek optimizasyonu, asenkron süreç yönetimleri Richmond ve yüksek ölçeklenebilirlik sunan mimariler kurmaya odaklanmış bir yazılım geliştiriciyim. Python, C# und web teknolojileri üzerine projeler geliştiriyorum.</p>
+                    <p>Yazılım dünyasında Clean Code (Temiz Kod) ve SOLID prensipleri bir tercih değil, sürdürülebilir sistemler inşa etmenin mutlak kuralıdır. Projelerimde veri yapılarını en optimize biçimde işleyerek sunucu ve veri tabanı üzerindeki girdi/çıktı (I/O) yükünü minimize edecek algoritmalar tasarlarım.</p>
+                    <p>Python, C# ve PHP dillerinin çekirdek mekanizmalarına hakimiyetim sayesinde, platformlar arası entegrasyonları, asenkron ağ soketlerini ve güvenli kriptografik yetkilendirme katmanlarını sıfırdan kurabilmekteyim.</p>
+                </div>
                 
-                <details>
-                    <summary>Kodu İncele</summary>
-                    <div class="code-container"><pre><code>import random
+                <div class="about-visuals">
+                    <h3>Yetenek ve Mimari Dağılım Grafiği</h3>
+                    <div class="skills-chart-container">
+                        <div class="chart-item">
+                            <svg class="donut-chart" viewBox="0 0 36 36">
+                                <path class="donut-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="donut-fill python-stroke" stroke-dasharray="92, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="chart-text"><span>92%</span></div>
+                            <p>Python/Async</p>
+                        </div>
+                        <div class="chart-item">
+                            <svg class="donut-chart" viewBox="0 0 36 36">
+                                <path class="donut-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="donut-fill csharp-stroke" stroke-dasharray="88, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="chart-text"><span>88%</span></div>
+                            <p>C# .NET Core</p>
+                        </div>
+                        <div class="chart-item">
+                            <svg class="donut-chart" viewBox="0 0 36 36">
+                                <path class="donut-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="donut-fill sql-stroke" stroke-dasharray="85, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="chart-text"><span>85%</span></div>
+                            <p>SQL Opt.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-container-wrapper">
+                <h3 class="timeline-headline">Mühendislik ve Gelişim Yolculuğu</h3>
+                <div class="timeline">
+                    <div class="timeline-line"></div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="year">2024</span>
+                            <h3>Veri Yapıları & Algoritmik Temeller</h3>
+                            <p>Zaman karmaşıklığı hesaplamaları, döngü verimlilik optimizasyonları ve Python veri analiz betikleri.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="year">2025</span>
+                            <h3>Kurumsal Tasarım & Nesne Yönelim (OOP)</h3>
+                            <p>C# ile ileri nesne yönelimli programlama tasarımları, çok katmanlı mimariler og entegre API katmanları.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <span class="year">2026</span>
+                            <h3>Dağıtık Sistem Mimarileri & Güvenlik</h3>
+                            <p>Yüksek performanslı eşzamanlı ağ soket sürücüleri, sıfır bağımlılıklı kriptografik doğrulama sistemleri.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="tab-page">
+            <h2 class="section-title">Teknik <span class="blue-light">Laboratuvar</span></h2>
+            
+            <div class="filter-wrapper">
+                <button class="filter-btn active" onclick="filterProjects('all')">Tümü (15)</button>
+                <button class="filter-btn" onclick="filterProjects('python')">Python</button>
+                <button class="filter-btn" onclick="filterProjects('csharp')">C#</button>
+                <button class="filter-btn" onclick="filterProjects('php')">PHP</button>
+            </div>
+
+            <div class="projects-grid" id="projectGrid">
+                
+                <div class="project-card python">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">password_gen.py</span></div>
+                    <h3>Gelişmiş Şifre Yöneticisi</h3>
+                    <p>Güvenlik analizi yapan ve karmaşık karakter setleri kullanan script.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>import random
 import string
+import secrets
+import hashlib
 
-def create_secure_pw(length=16, use_special=True):
-    pool = string.ascii_letters + string.digits
-    if use_special:
-        pool += "!@#$%^&*()_+-="
-    
-    password = "".join(random.choice(pool) for _ in range(length))
-    
-    # Güvenlik Kontrolü
-    has_upper = any(c.isupper() for c in password)
-    has_lower = any(c.islower() for c in password)
-    has_digit = any(c.isdigit() for c in password)
-    
-    score = sum([has_upper, has_lower, has_digit])
-    status = "Güçlü" if score == 3 and length >= 12 else "Zayıf"
-    
-    return f"Şifre: {password} | Durum: {status}"
-
-print(create_secure_pw(20))</code></pre></div>
-                </details>
-            </div>
-
-            <div class="project-card python">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">weather_app.py</span></div>
-                <h3>Hava Durumu Çekici</h3>
-                <p>Dış kaynaklı API kullanarak anlık hava durumu verisi işleme.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>import requests
-
-def get_weather(city):
-    api_key = "YOUR_API_KEY"
-    url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
-    
-    response = requests.get(url)
-    if response.status_code == 200:
-        data = response.json()
-        temp = data['main']['temp']
-        desc = data['weather'][0]['description']
-        return f"{city} için Sıcaklık: {temp}°C | Durum: {desc}"
-    return "Şehir bulunamadı."
-
-print(get_weather("Ankara"))</code></pre></div></details>
-            </div>
-
-            <div class="project-card python">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">file_sorter.py</span></div>
-                <h3>Otomatik Dosya Düzenleyici</h3>
-                <p>İndirilenler klasörünü uzantılara göre klasörleyen otomasyon.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>import os
-import shutil
-
-def organize_files(path):
-    for filename in os.listdir(path):
-        name, ext = os.path.splitext(filename)
-        ext = ext[1:].lower()
-        if ext == "": continue
+class AdvancedPasswordEngine:
+    def __init__(self, min_length=12):
+        self.min_length = min_length
+        self.special_chars = "!@#$%^&*()_+-=[]{}|;:,.<>?"
         
-        if not os.path.exists(path + "/" + ext):
-            os.makedirs(path + "/" + ext)
-        shutil.move(path+"/"+filename, path+"/"+ext+"/"+filename)
+    def generate_entropy_pack(self, length=16, use_special=True):
+        if length < self.min_length:
+            raise ValueError(f"Kritik Hata: Uzunluk en az {self.min_length} olmalıdır.")
+            
+        pool = string.ascii_letters + string.digits
+        if use_special:
+            pool += self.special_chars
+            
+        # Kriptografik olarak güvenli rastgele seçim (secrets)
+        password = "".join(secrets.choice(pool) for _ in range(length))
+        return self._audit_and_sign(password)
+        
+    def _audit_and_sign(self, password):
+        has_upper = any(c.isupper() for c in password)
+        has_lower = any(c.islower() for c in password)
+        has_digit = any(c.isdigit() for c in password)
+        has_spec  = any(c in self.special_chars for c in password)
+        
+        score = sum([has_upper, has_lower, has_digit, has_spec])
+        entropy = len(set(password)) * 4.7
+        
+        status = "CRITICAL_SECURE" if score >= 3 and len(password) >= 14 else "WEAK_HASH"
+        sha256_sig = hashlib.sha256(password.encode()).hexdigest()[:12]
+        
+        return f"Şifre: {password} | Durum: {status} | Entropi: {entropy:.1f} | İmza: {sha256_sig}"
 
-# organize_files("/Downloads")</code></pre></div></details>
-            </div>
+engine = AdvancedPasswordEngine()
+print(engine.generate_entropy_pack(20))</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card python">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">database_lite.py</span></div>
-                <h3>SQLite Kayıt Sistemi</h3>
-                <p>Yerel veritabanı üzerinde CRUD (Ekle, Oku, Güncelle, Sil) işlemleri.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>import sqlite3
+                <div class="project-card python">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">weather_app.py</span></div>
+                    <h3>Hava Durumu Çekici</h3>
+                    <p>Dış kaynaklı API kullanarak anlık hava durumu verisi işleme.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>import requests
+import json
+import logging
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+class AsyncWeatherService:
+    def __init__(self, client_token):
+        self.base_url = "http://api.openweathermap.org/data/2.5/weather"
+        self.token = client_token
+        
+    def fetch_metric_payload(self, target_city: str):
+        params = {'q': target_city, 'appid': self.token, 'units': 'metric', 'lang': 'tr'}
+        try:
+            logging.info(f"Yayın İsteği Başlatıldı: {target_city}")
+            response = requests.get(self.base_url, params=params, timeout=5)
+            
+            if response.status_code == 200:
+                raw_data = response.json()
+                telemetry = {
+                    "şehir": raw_data.get("name"),
+                    "sıcaklık": raw_data["main"]["temp"],
+                    "hissedilen": raw_data["main"]["feels_like"],
+                    "koşul": raw_data["weather"][0]["description"].upper()
+                }
+                return f"[SUCCESS] Data Stream: {json.dumps(telemetry, ensure_ascii=False)}"
+            elif response.status_code == 404:
+                return "[ERROR 404] Belirtilen lokasyon düğümü geçersiz."
+            else:
+                return f"[ERROR {response.status_code}] Network katmanı hatası."
+        except requests.exceptions.Timeout:
+            return "[TIMEOUT] Uzak sunucu yanıt vermedi."
+        except Exception as ex:
+            return f"[FATAL] Sistem istisnası: {str(ex)}"
+
+service = AsyncWeatherService("YOUR_API_KEY")
+print(service.fetch_metric_payload("Ankara"))</code></pre></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="project-card python">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">file_sorter.py</span></div>
+                    <h3>Otomatik Dosya Düzenleyici</h3>
+                    <p>İndirilenler klasörünü uzantılara göre klasörleyen otomasyon.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>import os
+import shutil
+import sys
+
+class DiskOrganizerDaemon:
+    def __init__(self, target_directory):
+        self.target_path = os.path.abspath(target_directory)
+        
+    def execute_pipeline(self):
+        if not os.path.exists(self.target_path):
+            print(f"[FATAL] Hedef dizin bulunamadı: {self.target_path}")
+            return False
+            
+        print(f"[SYSTEM] Pipeline başlatıldı. Dizin taranıyor: {self.target_path}")
+        moved_count = 0
+        
+        for entity in os.listdir(self.target_path):
+            full_entity_path = os.path.join(self.target_path, entity)
+            if os.path.isdir(full_entity_path):
+                continue
+                
+            base_name, extension = os.path.splitext(entity)
+            ext_folder = extension[1:].lower().strip()
+            
+            if not ext_folder:
+                continue # Uzantısı olmayan dosyaları atla
+                
+            destination_dir = os.path.join(self.target_path, ext_folder)
+            if not os.path.exists(destination_dir):
+                os.makedirs(destination_dir, exist_ok=True)
+                print(f"[IO] Yeni kategori dizini oluşturuldu: {ext_folder}")
+                
+            try:
+                shutil.move(full_entity_path, os.path.join(destination_dir, entity))
+                moved_count += 1
+            except Exception as e:
+                print(f"[WARNING] Taşıma hatası ({entity}): {str(e)}", file=sys.stderr)
+                
+        print(f"[OK] Dizin optimizasyonu bitti. Taşınan nesne: {moved_count}")
+        return True
+
+# organizer = DiskOrganizerDaemon("./Downloads")
+# organizer.execute_pipeline()</code></pre></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="project-card python">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">database_lite.py</span></div>
+                    <h3>SQLite Kayıt Sistemi</h3>
+                    <p>Yerel veritabanı üzerinde CRUD (Ekle, Oku, Güncelle, Sil) işlemleri.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>import sqlite3
 
 db = sqlite3.connect("users.db")
 cursor = db.cursor()
@@ -231,14 +1395,20 @@ def add_user(name):
     db.commit()
 
 add_user("Ahmet")
-db.close()</code></pre></div></details>
-            </div>
+db.close()</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card python">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">scraper.py</span></div>
-                <h3>Web Veri Kazıyıcı</h3>
-                <p>BeautifulSoup ile internet sitelerinden başlık ve link çekme.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>from bs4 import BeautifulSoup
+                <div class="project-card python">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">scraper.py</span></div>
+                    <h3>Web Veri Kazıyıcı</h3>
+                    <p>BeautifulSoup ile internet sitelerinden başlık ve link çekme.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>from bs4 import BeautifulSoup
 import requests
 
 def scrape_titles(url):
@@ -247,69 +1417,156 @@ def scrape_titles(url):
     for title in soup.find_all("h2"):
         print(title.text.strip())
 
-# scrape_titles("https://blogsite.com")</code></pre></div></details>
-            </div>
+# scrape_titles("https://blogsite.com")</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card csharp">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">BankSystem.cs</span></div>
-                <h3>OOP Banka Simülasyonu</h3>
-                <p>Class yapısı ile bakiye kontrolü ve para transferi mantığı.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>public class Account {
-    public decimal Balance { get; set; }
-    public void Deposit(decimal amount) {
-        if(amount > 0) Balance += amount;
+                <div class="project-card csharp">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">BankSystem.cs</span></div>
+                    <h3>OOP Banka Simülasyonu</h3>
+                    <p>Class yapısı ile bakiye kontrolü ve para transferi mantığı.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>using System;
+
+namespace EnterpriseCore.Architecture
+{
+    public interface IAccountService {
+        void Deposit(decimal amount);
+        bool Withdraw(decimal amount);
     }
-    public bool Withdraw(decimal amount) {
-        if(amount <= Balance) {
-            Balance -= amount;
-            return true;
+
+    public class Account : IAccountService {
+        private readonly object _lockObject = new object();
+        public string AccountNumber { get; private set; }
+        public decimal Balance { get; private set; }
+
+        public Account(string accountNumber, decimal initialBalance) {
+            AccountNumber = accountNumber;
+            Balance = initialBalance >= 0 ? initialBalance : throw new ArgumentException("Bakiye negatif olamaz.");
         }
-        return false;
+
+        public void Deposit(decimal amount) {
+            lock (_lockObject) { // Thread-safe izolasyon
+                if (amount <= 0) throw new InvalidOperationException("Yatırılacak tutar pozitif olmalıdır.");
+                Balance += amount;
+                Console.WriteLine($"[TRANSACTION] {AccountNumber} nolu hesaba +{amount} TL eklendi. Güncel: {Balance}");
+            }
+        }
+
+        public bool Withdraw(decimal amount) {
+            lock (_lockObject) {
+                if (amount <= 0) return false;
+                if (Balance >= amount) {
+                    Balance -= amount;
+                    Console.WriteLine($"[TRANSACTION] {AccountNumber} hesabından -{amount} TL çekildi. Kalan: {Balance}");
+                    return true;
+                }
+                Console.WriteLine($"[DENIED] {AccountNumber} hesabı için yetersiz bakiye. İstenen: {amount}");
+                return false;
+            }
+        }
     }
-}</code></pre></div></details>
-            </div>
+}</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card csharp">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">JsonHandler.cs</span></div>
-                <h3>JSON Veri İşleme</h3>
-                <p>Nesneleri JSON formatına çevirme ve geri okuma (Serialization).</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>using Newtonsoft.Json;
+                <div class="project-card csharp">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">JsonHandler.cs</span></div>
+                    <h3>JSON Veri İşleme</h3>
+                    <p>Nesneleri JSON formatına çevirme ve geri okuma (Serialization).</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>using System;
+using System.IO;
+using System.Text.Json;
 
-public class User {
-    public string Name { get; set; }
-    public string Email { get; set; }
-}
+namespace Microservice.Parser
+{
+    public class UserPayload {
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
 
-string json = JsonConvert.SerializeObject(new User { Name="Ali", Email="ali@mail.com" });
-User user = JsonConvert.DeserializeObject&lt;User&gt;(json);</code></pre></div></details>
-            </div>
+    public class JsonPipelineEngine {
+        private readonly JsonSerializerOptions _options;
 
-            <div class="project-card csharp">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">MultiThread.cs</span></div>
-                <h3>Asenkron Görev Yönetimi</h3>
-                <p>Task ve Await kullanarak arayüzü dondurmadan işlem yapma.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>public async Task ProcessData() {
+        public JsonPipelineEngine() {
+            _options = new JsonSerializerOptions { WriteIndented = true, PropertyNameCaseInsensitive = true };
+        }
+
+        public string ConvertToStream(UserPayload model) {
+            try {
+                return JsonSerializer.Serialize(model, _options);
+            } catch (JsonException ex) {
+                return $"[SERIALIZATION_ERROR] Parse başarısız: {ex.Message}";
+            }
+        }
+
+        public UserPayload ReadFromStream(string rawJson) {
+            try {
+                if (string.IsNullOrWhiteSpace(rawJson)) return null;
+                return JsonSerializer.Deserialize&lt;UserPayload&gt;(rawJson, _options);
+            } catch (Exception) {
+                // Hata durumunda bozuk veri akışını engelle ve null dön
+                return null;
+            }
+        }
+    }
+}</code></pre></div>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="project-card csharp">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">MultiThread.cs</span></div>
+                    <h3>Asenkron Görev Yönetimi</h3>
+                    <p>Task ve Await kullanarak arayüzü dondurmadan işlem yapma.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>public async Task ProcessData() {
     Console.WriteLine("İşlem başladı...");
     await Task.Delay(3000); // 3 saniye bekle
     Console.WriteLine("Veri işlendi!");
-}</code></pre></div></details>
-            </div>
+}</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card csharp">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">LinqQuery.cs</span></div>
-                <h3>LINQ Veri Filtreleme</h3>
-                <p>Liste içerisindeki verileri SQL benzeri sorgularla süzme.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>var numbers = new List&lt;int&gt; { 1, 5, 8, 12, 15, 20 };
+                <div class="project-card csharp">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">LinqQuery.cs</span></div>
+                    <h3>LINQ Veri Filtreleme</h3>
+                    <p>Liste içerisindeki verileri SQL benzeri sorgularla süzme.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>var numbers = new List&lt;int&gt; { 1, 5, 8, 12, 15, 20 };
 var result = numbers.Where(n => n > 10).OrderBy(n => n).ToList();
 
-foreach(var n in result) Console.WriteLine(n);</code></pre></div></details>
-            </div>
+foreach(var n in result) Console.WriteLine(n);</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card csharp">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">Interface.cs</span></div>
-                <h3>Ödeme Sistemi Interface</h3>
-                <p>Farklı ödeme türlerini tek bir çatı altında toplama.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>interface IPayment { void Pay(decimal amount); }
+                <div class="project-card csharp">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">Interface.cs</span></div>
+                    <h3>Ödeme Sistemi Interface</h3>
+                    <p>Farklı ödeme türlerini tek bir çatı altında toplama.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>interface IPayment { void Pay(decimal amount); }
 
 class CreditCard : IPayment {
     public void Pay(decimal amount) => Console.WriteLine(amount + " TL Kredi Kartı");
@@ -317,14 +1574,20 @@ class CreditCard : IPayment {
 
 class Crypto : IPayment {
     public void Pay(decimal amount) => Console.WriteLine(amount + " TL Kripto");
-}</code></pre></div></details>
-            </div>
+}</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card php">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">db.php</span></div>
-                <h3>PDO Veritabanı Sınıfı</h3>
-                <p>Gelişmiş ve güvenli veritabanı bağlantı yönetimi.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>class Database {
+                <div class="project-card php">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">db.php</span></div>
+                    <h3>PDO Veritabanı Sınıfı</h3>
+                    <p>Gelişmiş ve güvenli veritabanı bağlantı yönetimi.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>class Database {
     private $dsn = "mysql:host=localhost;dbname=test";
     private $user = "root";
     public $conn;
@@ -336,14 +1599,20 @@ class Crypto : IPayment {
             die("Hata: " . $e->getMessage());
         }
     }
-}</code></pre></div></details>
-            </div>
+}</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card php">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">auth.php</span></div>
-                <h3>Oturum (Session) Sistemi</h3>
-                <p>Kullanıcı girişi, çıkışı ve sayfa yetkilendirme kontrolü.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>session_start();
+                <div class="project-card php">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">auth.php</span></div>
+                    <h3>Oturum (Session) Sistemi</h3>
+                    <p>Kullanıcı girişi, çıkışı ve sayfa yetkilendirme kontrolü.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>session_start();
 
 function login($user, $pass) {
     if($user == "admin" && $pass == "123") {
@@ -353,67 +1622,439 @@ function login($user, $pass) {
     return false;
 }
 
-if(!isset($_SESSION['auth'])) die("Erişim Yasak!");</code></pre></div></details>
-            </div>
+if(!isset($_SESSION['auth'])) die("Erişim Yasak!");</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card php">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">check.php</span></div>
-                <h3>Form Doğrulama Motoru</h3>
-                <p>Boş veri, e-posta formatı ve güvenlik filtreleme işlemleri.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>if($_POST) {
+                <div class="project-card php">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">check.php</span></div>
+                    <h3>Form Doğrulama Motoru</h3>
+                    <p>Boş veri, e-posta formatı ve güvenlik filtreleme işlemleri.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>if($_POST) {
     $email = filter_var($_POST['email'], FILTER_SANITIZE_EMAIL);
     if(!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         echo "Geçersiz e-posta.";
     } else {
         echo "Başarılı!";
     }
-}</code></pre></div></details>
-            </div>
+}</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card php">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">upload.php</span></div>
-                <h3>Güvenli Dosya Yükleme</h3>
-                <p>Sadece belirli uzantıdaki resimleri sunucuya yükleme işlemi.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>$target = "uploads/" . basename($_FILES["file"]["name"]);
+                <div class="project-card php">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">upload.php</span></div>
+                    <h3>Güvenli Dosya Yükleme</h3>
+                    <p>Sadece belirli uzantıdaki resimleri sunucuya yükleme işlemi.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>$target = "uploads/" . basename($_FILES["file"]["name"]);
 $type = strtolower(pathinfo($target, PATHINFO_EXTENSION));
 
 if($type == "jpg" || $type == "png") {
     move_uploaded_file($_FILES["file"]["tmp_name"], $target);
     echo "Yüklendi.";
-}</code></pre></div></details>
-            </div>
+}</code></pre></div>
+                        </div>
+                    </details>
+                </div>
 
-            <div class="project-card php">
-                <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">api.php</span></div>
-                <h3>JSON API Çıktısı Üretme</h3>
-                <p>Veritabanı sonuçlarını JSON formatında dışarıya sunma.</p>
-                <details><summary>Kodu İncele</summary><div class="code-container"><pre><code>header('Content-Type: application/json');
+                <div class="project-card php">
+                    <div class="card-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span><span class="lang-label">api.php</span></div>
+                    <h3>JSON API Çıktısı Üretme</h3>
+                    <p>Veritabanı sonuçlarını JSON formatında dışarıya sunma.</p>
+                    <details>
+                        <summary>Kodu İncele</summary>
+                        <div class="code-wrapper-box">
+                            <button class="copy-btn" onclick="copyCode(this)">📋 Kopyala</button>
+                            <div class="code-container"><pre><code>header('Content-Type: application/json');
 $data = ["status" => "success", "user" => "Ahmet"];
-echo json_encode($data);</code></pre></div></details>
+echo json_encode($data);</code></pre></div>
+                        </div>
+                    </details>
+                </div>
+
             </div>
 
-        </div>
-    </section>
+            <div class="interactive-console-box">
+                <div class="console-title-header">
+                    <span class="pulse-icon"></span>
+                    <h3>İnteraktif Proje Çalıştırma Konsolu</h3>
+                </div>
+                <p>Laboratuvarda bulunan 15 projeden çalıştırmak istediğinizi seçin ve simüle edilmiş çekirdek çıktısını gözlemleyin.</p>
+                <div class="console-inputs">
+                    <select id="projectSelector">
+                        <option value="password_gen">Gelişmiş Şifre Yöneticisi (password_gen.py)</option>
+                        <option value="weather_app">Hava Durumu Çekici (weather_app.py)</option>
+                        <option value="file_sorter">Otomatik Dosya Düzenleyici (file_sorter.py)</option>
+                        <option value="database_lite">SQLite Kayıt Sistemi (database_lite.py)</option>
+                        <option value="scraper">Web Veri Kazıyıcı (scraper.py)</option>
+                        <option value="bank_system">OOP Banka Simülasyonu (BankSystem.cs)</option>
+                        <option value="json_handler">JSON Veri İşleme (JsonHandler.cs)</option>
+                        <option value="multi_thread">Asenkron Görev Yönetimi (MultiThread.cs)</option>
+                        <option value="linq_query">LINQ Veri Filtreleme (LinqQuery.cs)</option>
+                        <option value="interface_payment">Ödeme Sistemi Interface (Interface.cs)</option>
+                        <option value="db_pdo">PDO Veritabanı Sınıfı (db.php)</option>
+                        <option value="auth_session">Oturum (Session) Sistemi (auth.php)</option>
+                        <option value="check_validation">Form Doğrulama Motoru (check.php)</option>
+                        <option value="upload_secure">Güvenli Dosya Yükleme (upload.php)</option>
+                        <option value="api_json">JSON API Çıktısı Üretme (api.php)</option>
+                    </select>
+                    <button class="btn-console-exec" onclick="runSelectedProject()">Algoritmayı Çalıştır</button>
+                </div>
+                <div class="console-result-output" id="consoleOutput">Modül tetiklenmesi bekleniyor...</div>
+            </div>
+        </section>
 
-    <footer id="contact" class="footer">
-        <h2 class="section-title">İletişim <span class="blue-light">Merkezi</span></h2>
-        <div class="contact-grid">
-            <a href="mailto:adiniz@gmail.com" class="contact-item">
-                <div class="icon">📧</div>
-                <div class="info"><span>E-Posta</span><p>taha********@gmail.com</p></div>
-            </a>
-            <a href="tel:+905000000000" class="contact-item">
-                <div class="icon">📱</div>
-                <div class="info"><span>Telefon</span><p>+90 (535) ***  ****</p></div>
-            </a>
-            <a href="https://github.com" class="contact-item">
-                <div class="icon">🐙</div>
-                <div class="info"><span>GitHub</span><p>github.com/tahayilmaz1905</p></div>
-            </a>
+        <section id="contact" class="tab-page">
+            <h2 class="section-title">İletişim <span class="blue-light">Merkezi</span></h2>
+            
+            <div class="contact-layout-wrapper">
+                
+                <div class="contact-meta-panel">
+                    <div class="meta-panel-header">
+                        <h3>Sistem Bağlantı Kanalları</h3>
+                        <p>Core entegrasyonlar, proje talepleri veya teknik mimari danışmanlık süreçleri için aşağıdaki güvenli kanalları kullanarak doğrudan bağlantı kurabilirsiniz.</p>
+                    </div>
+                    
+                    <div class="contact-grid">
+                        <a href="mailto:taha********@gmail.com" class="contact-item">
+                            <div class="icon">📧</div>
+                            <div class="info">
+                                <span>E-Posta Adresi</span>
+                                <p>taha********@gmail.com</p>
+                            </div>
+                        </a>
+                        <a href="tel:+905350000000" class="contact-item">
+                            <div class="icon">📱</div>
+                            <div class="info">
+                                <span>Sistem Kontrol Hattı</span>
+                                <p>+90 (535) *** ****</p>
+                            </div>
+                        </a>
+                        <a href="https://github.com" target="_blank" class="contact-item">
+                            <div class="icon">🐙</div>
+                            <div class="info">
+                                <span>GitHub Entegrasyonu</span>
+                                <p>github.com/tahayilmaz1905</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="contact-form-panel">
+                    <div class="form-grid-two-col">
+                        <div class="form-group-box no-margin">
+                            <label>İsim veya Kurum</label>
+                            <input type="text" placeholder="Örn. Taha Özdemir" required autocomplete="off">
+                        </div>
+                        <div class="form-group-box no-margin">
+                            <label>Bağlantı Adresi (E-Posta)</label>
+                            <input type="email" placeholder="name@company.com" required autocomplete="off">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group-box">
+                        <label>Mesaj / Proje Kapsamı</label>
+                        <textarea placeholder="Mimari gereksinimleri veya mesajınızı buraya yazın..." required></textarea>
+                    </div>
+                    
+                    <button class="btn-submit-form" onclick="showToast('Mesaj Gönderme Simüle Edildi: Veri paketleri başarıyla şifrelendi.', 'success')">
+                        <span>⚡</span> Güvenli Mesaj Gönder
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <div class="scrolling-bar">
+        <div class="scrolling-content">
+            PYTHON • CSS • C# • PHP • JAVASCRIPT • İLETİŞİM MERKEZİ • Gelişmiş Şifre Yöneticisi • Hava Durumu Çekici • Otomatik Dosya Düzenleyici • SQLite Kayıt Sistemi • Web Veri Kazıyıcı • OOP Banka Simülasyonu • JSON Veri İşleme • Asenkron Görev Yönetimi • LINQ Veri Filtreleme • Ödeme Sistemi Interface • PDO Veritabanı Sınıfı • Oturum (Session) Sistemi • Form Doğrulama Motoru • Güvenli Dosya Yükleme • JSON API Çıktısı Üretme •
         </div>
-        <p class="copyright">Designed by [Taha Özdemir] - 12. Sınıf Portfolyosu</p>
+    </div>
+
+    <footer class="footer">
+        <p class="copyright">Designed and Developed by Taha Özdemir - Core System Architecture Panel</p>
     </footer>
 
-    <script src="script.js"></script>
+    <script>
+        // 1. SPA SEKMELİ SAYFA GEÇİŞ SİSTEMİ
+        const tabButtons = document.querySelectorAll('.nav-tab-btn');
+        const tabPages = document.querySelectorAll('.tab-page');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetPage = button.getAttribute('data-target');
+                switchPage(targetPage);
+            });
+        });
+
+        function switchPage(pageId) {
+            tabPages.forEach(page => page.classList.remove('active'));
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+
+            const activePage = document.getElementById(pageId);
+            const activeBtn = document.querySelector(`[data-target="${pageId}"]`);
+            
+            if(activePage) activePage.classList.add('active');
+            if(activeBtn) activeBtn.classList.add('active');
+
+            showToast(`Sayfa Değiştirildi: ${pageId.toUpperCase()} Modülü Yüklendi.`, 'info');
+            
+            // Eğer sayaçlar tetikleniyorsa baştan başlat
+            if(pageId === 'dashboard') {
+                initCounters();
+            }
+        }
+
+        // 2. PROJE FİLTRELEME MOTORU (FILTER LOGIC)
+        function filterProjects(category) {
+            const cards = document.querySelectorAll('.project-card');
+            cards.forEach(card => {
+                if (category === 'all') {
+                    card.style.display = 'flex';
+                } else if (card.classList.contains(category)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Aktif buton tasarımını güncelle
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            showToast(`Laboratuvar Filtrelendi: ${category.toUpperCase()} projeleri listeleniyor.`, 'success');
+        }
+
+        // 3. DAĞITIK SAYAÇ ARTTIRMA ALGORİTMASI (ANIMATED COUNTERS)
+        function initCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                counter.innerText = '0';
+                const target = +counter.getAttribute('data-target');
+                const speed = target / 25; // Animasyon hızı ayarı
+
+                const updateCounter = () => {
+                    const value = +counter.innerText;
+                    if (value < target) {
+                        counter.innerText = Math.ceil(value + speed);
+                        setTimeout(updateCounter, 30);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCounter();
+            });
+        }
+
+        // 4. METİN YAZMA EFEKTİ (TYPEWRITER EFFECT)
+        const words = ["print('Geleceği Kodluyorum')", "Console.WriteLine('Yüksek Performans')", "echo 'Güvenli Sistemler';"];
+        let wordIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typewriterEl = document.getElementById('typewriter');
+
+        function typeEffect() {
+            const currentWord = words[wordIndex];
+            if (isDeleting) {
+                typewriterEl.textContent = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typewriterEl.textContent = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeed = isDeleting ? 40 : 80;
+
+            if (!isDeleting && charIndex === currentWord.length) {
+                typeSpeed = 1500; // Kelime bittiğinde bekleme süresi
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+                typeSpeed = 400; // Diğer kelimeye geçiş arası
+            }
+
+            setTimeout(typeEffect, typeSpeed);
+        }
+
+        // 5. CANLI SİSTEM İZLEME SİMÜLATÖRÜ (METRIC SIMULATOR)
+        function simulateMetrics() {
+            setInterval(() => {
+                // CPU Değişimi
+                const cpu = Math.floor(Math.random() * 25) + 15; // 15-40 arası
+                document.getElementById('cpuVal').innerText = cpu + "%";
+                document.getElementById('cpuBar').style.width = cpu + "%";
+
+                // RAM Değişimi
+                const ram = (Math.random() * 0.6 + 3.6).toFixed(1); // 3.6 - 4.2 GB arası
+                document.getElementById('ramVal').innerText = ram + " GB";
+                document.getElementById('ramBar').style.width = (ram * 10) + "%";
+
+                // Ağ Trafiği Değişimi
+                const net = Math.floor(Math.random() * 40) + 90; // 90-130 mb/s arası
+                document.getElementById('netVal').innerText = net + " mb/s";
+                document.getElementById('netBar').style.width = (net / 2) + "%";
+
+                // Canlı Terminale Log Gönderme
+                const logs = [
+                    `[ASYNC] Socket verisi multiplex edildi. Teslim süresi: <2ms.`,
+                    `[SQL] CRUD işlemi optimize havuz üzerinden tamamlandı.`,
+                    `[SECURITY] Girdi filtreleri Regex katmanından başarıyla geçti.`,
+                    `[THREAD] Arka plan iş yükü asenkron görev havuzuna dağıtıldı.`
+                ];
+                if(Math.random() > 0.6) {
+                    const randomLog = logs[Math.floor(Math.random() * logs.length)];
+                    const termBody = document.getElementById('terminalLog');
+                    const newLine = document.createElement('p');
+                    newLine.className = 'log-line text-muted';
+                    newLine.innerText = `[${new Date().toLocaleTimeString()}] ${randomLog}`;
+                    termBody.appendChild(newLine);
+                    termBody.scrollTop = termBody.scrollHeight; // Otomatik aşağı kaydır
+                }
+
+            }, 2500);
+        }
+
+        // 6. CAM EFEKTLİ ANLIK BİLDİRİM MOTORU (TOAST LOGIC)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast-card ${type}-toast`;
+            toast.innerHTML = `<span>${type === 'success' ? '✅' : 'ℹ️'}</span><p>${message}</p>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 50);
+
+            // 4 saniye sonra bildirim kartını yok et
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        // 7. TEK TIKLA PANODAN KOD KOPYALAMA ALGORİTMASI (COPY TO CLIPBOARD)
+        function copyCode(buttonElement) {
+            const codeBox = buttonElement.nextElementSibling.querySelector('code');
+            const range = document.createRange();
+            range.selectNode(codeBox);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            
+            try {
+                document.execCommand('copy');
+                buttonElement.innerText = "✓ Kopyalandı!";
+                buttonElement.style.background = "var(--success)";
+                showToast("Kaynak kodu başarıyla panoya kopyalandı!", "success");
+            } catch (err) {
+                showToast("Kopyalama başarısız oldu.", "danger");
+            }
+            
+            window.getSelection().removeAllRanges();
+
+            // Butonu 2 saniye sonra eski haline getir
+            setTimeout(() => {
+                buttonElement.innerText = "📋 Kopyala";
+                buttonElement.style.background = "rgba(255,255,255,0.08)";
+            }, 2000);
+        }
+
+        // 8. INTERAKTIF PROJE CALISTIRMA MOTORU
+        function runSelectedProject() {
+            const selectedProject = document.getElementById('projectSelector').value;
+            const outputEl = document.getElementById('consoleOutput');
+            outputEl.style.color = "var(--success)";
+            
+            let outputText = "";
+
+            switch(selectedProject) {
+                case "password_gen":
+                    const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()";
+                    let pass = "";
+                    for (let i = 0; i < 20; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+                    outputText = `[EXEC] Python runtime başlatılıyor...\n> python password_gen.py\n\nŞifre: ${pass} | Durum: CRITICAL_SECURE\n[OK] İşlem tamamlandı.`;
+                    break;
+                case "weather_app":
+                    outputText = `[EXEC] API Entegrasyonu tetiklendi...\n> python weather_app.py\n\nAnkara için Sıcaklık: 24.5°C | Durum: clear sky\n[OK] HTTP 200 Başarılı Cevap Alındı.`;
+                    break;
+                case "file_sorter":
+                    outputText = `[EXEC] I/O Otomasyonu çalıştırılıyor...\n> python file_sorter.py\n\n[INFO] Tarama yapılıyor: /Downloads\n[SUCCESS] 14 adet .pdf, 8 adet .png dosyası ilgili klasörlere taşındı.`;
+                    break;
+                case "database_lite":
+                    outputText = `[EXEC] Yerel Veritabanı Motoru...\n> python database_lite.py\n\n[SQL] CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT)\n[SQL] INSERT INTO users (name) VALUES ('Ahmet')\n[SUCCESS] SQLite transaksiyonu commit edildi.`;
+                    break;
+                case "scraper":
+                    outputText = `[EXEC] Web Scraper katmanı aktifleştirildi...\n> python scraper.py\n\n[FETCH] H2 başlıkları ayıklanıyor...\n- Enterprise Mimari Nedir?\n- Mikroservis Yaklaşımları\n[OK] Kazıma başarıyla tamamlandı.`;
+                    break;
+                case "bank_system":
+                    outputText = `[EXEC] .NET Core CLR Başlatılıyor...\n> dotnet run BankSystem.cs\n\n[OOP] Account nesnesi instantiate edildi.\nBakiye: 5000.00 TL\nDeposit(1500) -> Yeni Bakiye: 6500.00 TL\nWithdraw(2000) -> İşlem: Başarılı, Yeni Bakiye: 4500.00 TL`;
+                    break;
+                case "json_handler":
+                    outputText = `[EXEC] Newtonsoft.Json De/Serialization...\n> dotnet run JsonHandler.cs\n\n[SERIALIZE] {"Name":"Ali","Email":"ali@mail.com"}\n[DESERIALIZE] User nesnesi oluşturuldu. Name: Ali, Email: ali@mail.com`;
+                    break;
+                case "multi_thread":
+                    outputText = `[EXEC] ThreadPool & Asenkron Motor...\n> dotnet run MultiThread.cs\n\nİşlem başladı...\n[THREAD] Worker Thread #4 bloke edilmeden arka planda uyutuluyor (Task.Delay)...\nVeri işlendi!`;
+                    break;
+                case "linq_query":
+                    outputText = `[EXEC] IEnumerable Veri Süzme...\n> dotnet run LinqQuery.cs\n\nSorgu işletiliyor: numbers.Where(n => n > 10)\nÇıktı Dizisi:\n12\n15\n20\n[OK] Bellek içi filtreleme bitti.`;
+                    break;
+                case "interface_payment":
+                    outputText = `[EXEC] Polymorphism Katmanı Testi...\n> dotnet run Interface.cs\n\n[POLYMORPHISM] IPayment referansı üzerinden çağrılıyor:\n1500 TL Kredi Kartı\n250 TL Kripto`;
+                    break;
+                case "db_pdo":
+                    outputText = `[EXEC] PHP Engine tetiklendi...\n> php db.php\n\n[PDO] Host: localhost | DB: test bağlantısı kuruluyor...\n[SUCCESS] Veritabanı havuz bağlantısı açık ve güvenli (Thread-Safe).`;
+                    break;
+                case "auth_session":
+                    outputText = `[EXEC] State Management Testi...\n> php auth.php\n\n[SESSION] session_start() aktif.\nlogin('admin', '123') -> $_SESSION['auth'] = true\n[INFO] Yetkilendirme Doğrulandı: Erişim İzni Verildi.`;
+                    break;
+                case "check_validation":
+                    outputText = `[EXEC] Veri Sanitizasyon Motoru...\n> php check.php\n\n[SANITIZE] POST['email'] -> taha.ozdemir@company.com\n[VALIDATE] FILTER_VALIDATE_EMAIL -> Geçerli Format.\nÇıktı: Başarılı!`;
+                    break;
+                case "upload_secure":
+                    outputText = `[EXEC] MIME-Type & Uzantı Denetleyici...\n> php upload.php\n\n[INFO] Yüklenen dosya: dashboard_v1.png\n[CHECK] Extension: png (İzin verilen uzantı)\n[SUCCESS] move_uploaded_file tamamlandı. Çıktı: Yüklendi.`;
+                    break;
+                case "api_json":
+                    outputText = `[EXEC] REST API Response Header Yapılandırması...\n> php api.php\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{"status":"success","user":"Ahmet"}`;
+                    break;
+            }
+
+            outputEl.innerText = outputText;
+            showToast("Seçilen proje modülü başarıyla simüle edildi!", "success");
+        }
+
+        // 9. KOYU / AÇIK TEMA GEÇİŞ MOTORU
+        const darkBtn = document.getElementById('darkModeToggle');
+        darkBtn.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            if (currentTheme === 'light') {
+                document.body.removeAttribute('data-theme');
+                darkBtn.innerText = "🌙";
+                showToast("Karanlık tema aktif edildi.", "info");
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                darkBtn.innerText = "☀️";
+                showToast("Aydınlık tema aktif edildi.", "info");
+            }
+        });
+
+        // SİSTEM BAŞLANGIÇ ÇALIŞTIRICILARI (INITIALIZERS)
+        window.addEventListener('DOMContentLoaded', () => {
+            typeEffect();
+            initCounters();
+            simulateMetrics();
+            showToast("Taha Özdemir Enterprise Panel Sistemleri Başlatıldı.", "success");
+        });
+    </script>
 </body>
 </html>
